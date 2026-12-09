@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   MessageCircle,
   Radio,
   Settings,
@@ -46,11 +47,12 @@ interface NavItem {
 const roleNavigation: Record<UserRole, NavItem[]> = {
   user: [
     { label: 'Home', href: '/dashboard', icon: Home, exact: true },
+    { label: 'My Fitness', href: '/my-fitness', icon: LayoutDashboard },
+    { label: 'Sleep & Recovery', href: '/sleep', icon: Moon },
     { label: 'Find Trainers', href: '/coaching', icon: Users },
     { label: 'My Trainers', href: '/my-trainers', icon: Users },
     { label: 'Find Gyms', href: '/gyms', icon: Building2 },
     { label: 'Exercise Library', href: '/exercises', icon: Dumbbell },
-    { label: 'My Fitness', href: '/my-fitness', icon: LayoutDashboard },
     { label: 'Form Checker', href: '/exercise-check', icon: Camera },
     { label: 'Meal Plans', href: '/meal-plans', icon: UtensilsCrossed },
     { label: 'My Reviews', href: '/reviews', icon: Star },
@@ -106,6 +108,7 @@ const roleNavigation: Record<UserRole, NavItem[]> = {
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Home',
   '/my-fitness': 'My Fitness',
+  '/sleep': 'Sleep & Recovery',
   '/meal-plans': 'Meal Plans',
   '/community': 'Community',
   '/leaderboard': 'Leaderboard',
@@ -151,8 +154,9 @@ function isNavActive(pathname: string, item: NavItem, currentTab: string | null)
     }
   }
   if (item.href === '/my-fitness') {
-    return pathname.startsWith('/my-fitness') && currentTab !== 'nutrition'
+    return pathname.startsWith('/my-fitness') && currentTab !== 'nutrition' && currentTab !== 'sleep'
   }
+  if (item.href === '/sleep') return pathname === '/sleep' || (pathname === '/my-fitness' && currentTab === 'sleep')
   if (item.href === '/admin' && item.exact) {
     return pathname === '/admin' && (!currentTab || currentTab === 'overview')
   }

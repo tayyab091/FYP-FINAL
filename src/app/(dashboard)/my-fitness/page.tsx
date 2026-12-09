@@ -15,9 +15,9 @@ export default function MyFitnessPage() {
 
 function MyFitnessGate() {
   const searchParams = useSearchParams()
-  const tabParam = searchParams.get('tab') || 'workout'
-  const allowed = ['workout', 'nutrition', 'progress', 'ai-generator']
-  const initialTab = allowed.includes(tabParam) ? tabParam : 'workout'
+  const tabParam = searchParams.get('tab') || 'progress'
+  const allowed = ['workout', 'nutrition', 'progress', 'sleep', 'ai-generator']
+  const initialTab = allowed.includes(tabParam) ? tabParam : 'progress'
   const planId = searchParams.get('planId')
   return <MyFitnessInner initialTab={initialTab} planId={planId} />
 }

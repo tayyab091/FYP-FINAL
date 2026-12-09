@@ -24,6 +24,7 @@ import { Avatar } from '@/components/shared/Avatar'
 import type { GamificationMeResponse } from '@/types/gamification'
 const AIGeneratorTab = dynamic(() => import('./AIGeneratorTab').then(module => module.AIGeneratorTab), { loading: () => <Skeleton className="h-64 rounded-2xl" /> })
 const WeightProgressChart = dynamic(() => import('./WeightProgressChart').then(module => module.WeightProgressChart), { loading: () => <Skeleton className="h-[220px] rounded-xl" />, ssr: false })
+const SleepTab = dynamic(() => import('./SleepTab').then(module => module.SleepTab), { loading: () => <Skeleton className="h-64 rounded-2xl" />, ssr: false })
 
 interface FoodResult {
   name: string
@@ -71,7 +72,7 @@ export default function MyFitnessInner({
   const queryClient = useQueryClient()
   const { user, isLoading: authLoading } = useAuth()
   const router = useRouter()
-  const tab = ['workout', 'nutrition', 'progress', 'ai-generator'].includes(initialTab) ? initialTab : 'workout'
+  const tab = ['workout', 'nutrition', 'progress', 'sleep', 'ai-generator'].includes(initialTab) ? initialTab : 'progress'
 
   const [plan, setPlan] = useState<WorkoutPlan | null>(null)
   const [progress, setProgress] = useState<ProgressRecord[]>([])
@@ -593,10 +594,11 @@ export default function MyFitnessInner({
         </div>
 
         <Tabs value={activeTab} onValueChange={handleTabChange}>
-          <TabsList className="mb-6 grid w-full grid-cols-2 sm:grid-cols-4 sm:inline-flex sm:w-auto">
+          <TabsList className="mb-6 grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:inline-flex lg:w-auto">
+            <TabsTrigger value="progress">Progress</TabsTrigger>
             <TabsTrigger value="workout">Workout</TabsTrigger>
             <TabsTrigger value="nutrition">Nutrition</TabsTrigger>
-            <TabsTrigger value="progress">Progress</TabsTrigger>
+            <TabsTrigger value="sleep">Sleep & Recovery</TabsTrigger>
             <TabsTrigger value="ai-generator">AI Generator</TabsTrigger>
           </TabsList>
 
@@ -925,6 +927,7 @@ export default function MyFitnessInner({
             )}
           </TabsContent>
 
+          <TabsContent value="sleep"><SleepTab key={user?.id} /></TabsContent>
           <TabsContent value="ai-generator">
             <AIGeneratorTab />
           </TabsContent>

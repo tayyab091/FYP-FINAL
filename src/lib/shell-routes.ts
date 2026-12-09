@@ -6,6 +6,7 @@ export const DASHBOARD_SHELL_PREFIXES = [
   '/gym-owner',
   '/trainer-dashboard',
   '/my-fitness',
+  '/sleep',
   '/my-trainers',
   '/chat',
   '/settings',

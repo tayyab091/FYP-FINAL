@@ -25,6 +25,7 @@ function BottomNavInner() {
   const showOn =
     pathname === '/dashboard' ||
     pathname.startsWith('/my-fitness') ||
+    pathname.startsWith('/sleep') ||
     pathname.startsWith('/community') ||
     pathname.startsWith('/chat') ||
     pathname.startsWith('/analytics') ||
