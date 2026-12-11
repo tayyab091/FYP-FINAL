@@ -11,6 +11,8 @@ import SleepPreference from '../../src/models/SleepPreference'
 import { GET as goalGET, PUT as goalPUT } from '../../src/app/api/tracking/sleep/goal/route'
 import { isProtectedPath, getRoleRestriction } from '../../src/lib/route-access'
 import { isDashboardShellPath } from '../../src/lib/shell-routes'
+import { POST as reminderPOST } from '../../src/app/api/tracking/sleep/reminders/route'
+import Notification from '../../src/models/Notification'
 
 const oldEnv = { ...process.env }
 const userId = '000000000000000000000001'
@@ -128,4 +130,31 @@ test('personal sleep goal rejects invalid ranges and injected ownership fields',
   const lookup = mock.method(SleepPreference, 'findOneAndUpdate', async () => { throw new Error('Must not write') })
   assert.equal((await goalPUT(req)).status, 400)
   assert.equal(lookup.mock.callCount(), 0)
+})
+
+test('sleep reminder checks reject guests and invalid timezone data', async () => {
+  assert.equal((await reminderPOST(new NextRequest('http://localhost/api/tracking/sleep/reminders', { method: 'POST', body: '{}' }))).status, 401)
+  assert.equal((await reminderPOST(request('POST', { timezoneOffset: 9000 }))).status, 400)
+})
+
+test('sleep reminders respect the member preference and existing daily notification', async () => {
+  const req = request('POST', { timezoneOffset: 0 })
+  mock.method(SleepPreference, 'findOneAndUpdate', (filter: unknown) => {
+    assert.deepEqual(filter, { userId })
+    return { lean: async () => ({ remindersEnabled: true, reminderMinute: 0, trackingStart: '2026-01-01', goalMinutes: 480 }) }
+  })
+  mock.method(SleepLog, 'find', (filter: unknown) => {
+    assert.deepEqual(filter, { userId })
+    return { sort: () => ({ limit: () => ({ lean: async () => [] }) }) }
+  })
+  mock.method(Notification, 'exists', async (filter: { userId: string; dedupKey: string }) => {
+    assert.equal(filter.userId, userId)
+    assert.match(filter.dedupKey, /^sleep-reminder:/)
+    return { _id: 'already-sent' }
+  })
+  const response = await reminderPOST(req)
+  const data = await response.json()
+  assert.equal(response.status, 200)
+  assert.equal(data.notification, null)
+  assert.ok(data.missed.length > 0)
 })

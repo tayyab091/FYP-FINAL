@@ -8,7 +8,7 @@ import { useActivityRefresh } from '@/hooks/useActivityRefresh'
 import { usePublicData } from '@/hooks/usePublicData'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Search } from 'lucide-react'
+import { Search, Star, MapPin, Building2, ArrowUpRight, ShieldCheck } from 'lucide-react'
 import { FadeIn } from '@/components/motion'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { easeTransition } from '@/lib/motion'
@@ -96,52 +96,41 @@ function TrainerCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={easeTransition}
-      className="elite-panel interactive-lift card-athletic flex flex-col overflow-hidden rounded-2xl"
+      className="card-athletic flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:border-primary/40 hover:shadow-lg"
+      role="article"
+      aria-label={name}
     >
-      <Link href={isPreview ? '/coaching' : trainerPublicPath(trainer)} className="relative h-40 bg-gradient-to-br from-primary/10 to-sky-400/5 flex items-center justify-center">
+      <Link href={isPreview ? '/coaching' : trainerPublicPath(trainer)} aria-label={'View ' + name + ' profile'} className="relative flex items-center gap-4 border-b border-border bg-primary/5 px-5 py-6">
         <Avatar
           name={name}
           avatarUrl={trainer.profileImage}
           size="lg"
-          className="ring-4 ring-background shadow-xl"
+          className="shrink-0 ring-2 ring-primary/20 ring-offset-4 ring-offset-card"
         />
-        <div className="absolute top-3 right-3 flex items-center gap-1 bg-background/80 px-2 py-1 rounded-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-          <span className="text-[10px] text-primary font-medium">{isPreview ? 'Preview' : 'Verified'}</span>
-        </div>
+        <div className="min-w-0"><span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary"><ShieldCheck className="size-3.5" />{isPreview ? 'Preview coach' : 'Verified trainer'}</span><h3 className="mt-1 break-words text-lg font-bold text-foreground">{name}</h3><p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3 shrink-0" />{trainer.country || 'Location not listed'}</p></div>
       </Link>
 
       <div className="p-5 flex flex-col flex-1">
-        <div className="flex items-start justify-between mb-2">
-          <div>
-            <Link href={isPreview ? '/coaching' : trainerPublicPath(trainer)}>
-              <h3 className="font-bold text-foreground text-base hover:text-primary transition-colors">{name}</h3>
-            </Link>
-            <p className="text-muted-foreground text-xs mt-0.5">{trainer.distanceKm !== undefined ? trainer.distanceKm + ' km away - ' : ''}{trainer.country}{trainer.gymName ? ` · ${trainer.gymName}` : ''}</p>
-          </div>
-          <div className="flex items-center gap-1 bg-muted px-2 py-1 rounded-lg">
-            <span className="text-yellow-400 text-xs">★</span>
-            <span className="text-foreground text-xs font-bold">{trainer.rating?.toFixed(1) || '5.0'}</span>
-          </div>
-        </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs"><span className="inline-flex items-center gap-1.5 rounded-lg bg-muted px-2 py-1.5"><Star className="size-3.5 fill-amber-400 text-amber-500" /><span className="font-bold">{trainer.rating && trainer.rating > 0 ? trainer.rating.toFixed(1) : 'New'}</span><span className="text-muted-foreground">{trainer.rating && trainer.rating > 0 ? 'rating' : 'trainer'}</span></span>{trainer.distanceKm !== undefined && <span className="text-muted-foreground">{trainer.distanceKm} km straight-line</span>}</div>
 
         <div className="flex flex-wrap gap-1.5 mb-3">
           {specialties.slice(0, 3).map((s: string) => (
-            <span key={s} className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-medium">
+            <span key={s} className="text-[11px] px-2 py-1 rounded-md bg-muted text-foreground border border-border font-medium">
               {s}
             </span>
           ))}
         </div>
+        {trainer.gymName && <p className="mb-3 flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground"><Building2 className="size-4 shrink-0 text-primary" /><span className="truncate">{trainer.gymName}</span></p>}
 
         {trainer.bio && (
-          <p className="text-muted-foreground text-xs line-clamp-3 leading-relaxed mb-4 flex-1">{trainer.bio}</p>
+          <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed mb-4">{trainer.bio}</p>
         )}
 
         <button
           onClick={handleConnect}
           disabled={disabled}
-          className={`w-full py-2.5 rounded-xl text-sm font-bold transition-all ${
-            status === 'pending' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 cursor-default' :
+          className={`mt-auto w-full py-2.5 rounded-xl text-sm font-bold transition-all ${
+            status === 'pending' ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 cursor-default' :
             status === 'connected' ? 'bg-muted text-muted-foreground border border-border cursor-default' :
             status === 'loading' ? 'bg-primary text-primary-foreground opacity-70 cursor-wait' :
             isPreview ? 'bg-muted text-muted-foreground cursor-not-allowed' :
@@ -150,12 +139,12 @@ function TrainerCard({
           {status === 'loading' ? 'Sending...' :
            status === 'pending' ? '⏳ Pending' :
            status === 'connected' ? 'Connected' :
-           isPreview ? 'Seed database to connect' :
+           isPreview ? 'Preview profile' :
            'Connect'}
         </button>
         {!isPreview && (
-          <Link href={trainerPublicPath(trainer)} className="mt-2 text-center text-xs text-primary hover:underline">
-            View profile →
+          <Link href={trainerPublicPath(trainer)} className="mt-3 inline-flex items-center justify-center gap-1 text-xs font-semibold text-primary hover:underline">
+            View profile <ArrowUpRight className="size-3" />
           </Link>
         )}
       </div>

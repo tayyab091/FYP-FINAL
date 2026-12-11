@@ -101,6 +101,7 @@ export function NotificationBell() {
 
   const announce = useCallback((notification: AppNotification) => {
     toast(notification.title, {
+      id: notification._id,
       description: notification.message,
       action: notification.link ? { label: 'View', onClick: () => router.push(notification.link!) } : undefined,
       duration: 6000,

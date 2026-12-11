@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { formatSleep, localDateTime, type SleepEntry } from '@/lib/sleep'
 import { SleepInsights } from './SleepInsights'
+import { SleepConsistency } from './SleepConsistency'
 
 function initialForm() {
   const wake = new Date()
@@ -86,6 +87,12 @@ export function SleepTab() {
       ['Days recorded (last 7 days)', recorded.length + ' / 7'],
     ].map(([label, value]) => <div key={label} className="rounded-2xl border border-border bg-card p-5"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-2 text-2xl font-bold text-primary">{value}</p></div>)}</div>
     <SleepInsights logs={logs} />
+    <SleepConsistency logs={logs} onFill={day => {
+      const log = logs.find(entry => entry.day === day)
+      if (log) { setEditingDay(log.day); setForm({ bedtime: localDateTime(new Date(log.bedtime)), wakeTime: localDateTime(new Date(log.wakeTime)), quality: log.quality, notes: log.notes }) }
+      else { const wake = new Date(day + 'T07:00:00'); setEditingDay(null); setForm({ bedtime: localDateTime(new Date(wake.getTime() - 8 * 3600000)), wakeTime: localDateTime(wake), quality: 'good', notes: '' }) }
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }} />
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <form ref={formRef} onSubmit={save} className="scroll-mt-24 space-y-4 rounded-2xl border border-border bg-card p-6">
         <h3 className="flex items-center gap-2 text-lg font-bold"><Sunrise className="size-5 text-primary" />{editingDay ? 'Edit sleep log' : 'Log your sleep'}</h3>

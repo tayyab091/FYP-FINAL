@@ -34,6 +34,7 @@ import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import { BrandMark } from '@/components/shared/BrandMark'
 
 const NotificationBell = dynamic(() => import('@/components/notifications/NotificationBell').then(module => module.NotificationBell), { ssr: false })
+const SleepReminderCheck = dynamic(() => import('@/components/notifications/SleepReminderCheck').then(module => module.SleepReminderCheck), { ssr: false })
 
 type UserRole = 'user' | 'trainer' | 'gym_owner' | 'admin' | 'super_admin'
 
@@ -316,6 +317,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </Link>
           <ThemeToggle />
           <NotificationBell />
+          {user?.role === 'user' && <SleepReminderCheck key={user.id} userId={user.id} />}
           <Link href="/settings" className="sm:hidden">
             <Avatar
               name={user?.fullName}

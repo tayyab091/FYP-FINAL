@@ -31,7 +31,7 @@ function GymCard({ gym, selected, onSelect, distance, driving }: {
     <article aria-label={gym.name} className={'h-full overflow-hidden rounded-2xl border bg-card transition duration-200 ' + (selected ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-primary/50 hover:shadow-lg')}>
       <div className="flex h-full flex-col">
         <Link href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}
-          aria-label={'View ' + gym.name} className="group relative block h-44 shrink-0 overflow-hidden bg-muted sm:h-48">
+          aria-label={'View ' + gym.name} className="group relative block h-32 shrink-0 overflow-hidden bg-muted sm:h-36">
           {image && !failedImages.includes(image) ? (
             <Image src={image} alt={gym.name} fill unoptimized={Boolean(photo)} sizes="(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 360px"
               onError={() => setFailedImages(current => [...current, image])} className={(image === gym.logo ? 'object-contain p-4' : 'object-cover') + ' transition duration-500 group-hover:scale-105'} />
@@ -43,7 +43,7 @@ function GymCard({ gym, selected, onSelect, distance, driving }: {
             </span>
           )}
         </Link>
-        <div className="flex min-w-0 flex-1 flex-col p-5">
+        <div className="flex min-w-0 flex-1 flex-col p-4">
           <span className={'mb-3 w-fit rounded-lg border px-2 py-1 text-[10px] font-bold ' + (external ? 'border-border text-muted-foreground' : 'border-primary/30 bg-primary/10 text-primary')}>{external ? (gym.source === 'osm' ? 'OpenStreetMap · not registered' : 'Google listing · not registered') : gym.id.startsWith('preview-') ? 'Demo listing' : 'Registered on T.E.S.T.'}</span>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-muted-foreground">{gym.city || gym.country || 'Nearby gym'}</span>
@@ -54,13 +54,13 @@ function GymCard({ gym, selected, onSelect, distance, driving }: {
             </span>
           </div>
           <Link href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}
-            className="w-fit text-xl font-bold tracking-tight text-foreground hover:text-primary">
+            className="w-fit text-lg font-bold tracking-tight text-foreground hover:text-primary">
             <h3>{gym.name}</h3>
           </Link>
           <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
             <MapPin className="mt-0.5 size-3.5 shrink-0" /><span>{gym.address}</span>
           </p>
-          {gym.description && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{gym.description}</p>}
+          {gym.description && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{gym.description}</p>}
           {gym.facilities.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {gym.facilities.slice(0, 3).map(facility => <span key={facility} className="rounded-md bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">{facility}</span>)}
@@ -323,7 +323,7 @@ export default function GymsPage() {
                 {[1, 2, 3].map(item => <div key={item} className="skeleton h-60 rounded-2xl" />)}
               </div>
             ) : gyms.length ? (
-              <div className="grid auto-rows-fr gap-5 sm:grid-cols-2">
+              <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
                 {gyms.map(gym => <GymCard key={gym.source + '-' + gym.id} gym={gym} selected={selectedGym?.id === gym.id}
                   distance={distanceFor(gym)} driving={driving}
                   onSelect={() => selectGym(gym.id)} />)}

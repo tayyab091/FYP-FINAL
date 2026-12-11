@@ -16,6 +16,7 @@ import { getRoleHomePath } from '@/lib/access'
 const NotificationBell = dynamic(() => import('@/components/notifications/NotificationBell').then(module => module.NotificationBell), { ssr: false })
 
 const NAV_LINKS = [
+  { label: 'Home', href: '/?marketing=1' },
   { label: 'Find Trainers', href: '/coaching' },
   { label: 'Find Gyms', href: '/gyms' },
   { label: 'Exercises', href: '/exercises' },
@@ -83,7 +84,8 @@ export function Navbar({ forceVisible = false }: { forceVisible?: boolean }) {
                   <Link
                     key={l.href}
                     href={l.href}
-                    className={`relative rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative rounded-lg px-2 py-1.5 text-xs font-bold transition-colors ${
                       active ? 'text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     }`}
                   >
